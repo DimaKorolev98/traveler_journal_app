@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><!DOCTYPE html>
+      <html xmlns:th="http://www.thymeleaf.org" lang="ru">
+      <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Обзор путешествий - Дневник путешествий</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🌍 Дневник путешествий</h1>
+    <nav>
+      <a th:if="${#authorization.expression('isAuthenticated()')}" href="/dashboard">Мои путешествия</a>
+      <a th:if="${#authorization.expression('isAuthenticated()')}" href="/travels/new">Новое путешествие</a>
+      <a th:if="!${#authorization.expression('isAuthenticated()')}" href="/login">Вход</a>
+      <a th:if="!${#authorization.expression('isAuthenticated()')}" href="/register">Регистрация</a>
+      <form th:if="${#authorization.expression('isAuthenticated()')}"
+            th:action="@{/logout}" method="post" style="display:inline;">
+        <button type="submit" class="btn-link">Выйти</button>
+      </form>
+    </nav>
+  </header>
+
+  <main>
+    <h2>🌐 Путешествия пользователей</h2>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+      <form th:action="@{/search}" method="get">
+        <input type="text" name="location" placeholder="Поиск по местоположению..."
+               th:value="${searchQuery}">
+        <button type="submit" class="btn btn-primary">🔍 Поиск</button>
+      </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(travels)}" class="empty-state">
+      <p>Путешествий не найдено</p>
+    </div>
+
+    <div class="travel-grid">
+      <div class="travel-card" th:each="travel : ${travels}">
+        <div class="travel-card-image">
+          <img th:src="${travel.imageUrl} ?: '/images/default-travel.jpg'"
+               alt="Изображение путешествия">
+        </div>
+        <div class="travel-card-content">
+          <h3 th:text="${travel.title}">Название</h3>
+          <p class="author">Автор: <span th:text="${travel.user.fullName} ?: ${travel.user.username}">Автор</span></p>
+          <p class="location">📍 <span th:text="${travel.location}">Локация</span></p>
+          <p class="cost" th:if="${travel.cost != null}">💰 <span th:text="${travel.cost}">0</span> руб.</p>
+          <div class="rating" th:if="${travel.rating != null}">
+            ⭐ <span th:text="${travel.rating}">4.5</span>
+          </div>
+          <a th:href="@{/travels/{id}(id=${travel.id})}" class="btn btn-small">Подробнее</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html></title>
+</head>
+<body>
+
+</body>
+</html>

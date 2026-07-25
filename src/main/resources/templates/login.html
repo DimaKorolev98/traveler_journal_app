@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - Дневник путешествий</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🌍 Дневник путешествий</h1>
+        <nav>
+            <a href="/explore">Обзор путешествий</a>
+            <a href="/register">Регистрация</a>
+        </nav>
+    </header>
+
+    <main class="auth-container">
+        <div class="auth-card">
+            <h2>Вход в систему</h2>
+
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="username">Имя пользователя</label>
+                    <input type="text" id="username" name="username"
+                           placeholder="traveler1" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="password123" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Войти</button>
+            </form>
+
+            <div style="margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px;">
+                <p><strong>Демо-доступ:</strong></p>
+                <p>Логин: <code>traveler1</code> или <code>traveler2</code></p>
+                <p>Пароль: <code>password123</code></p>
+            </div>
+
+            <p class="auth-link">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

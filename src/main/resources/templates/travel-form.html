@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${isEdit} ? 'Редактировать путешествие' : 'Новое путешествие'">Форма путешествия</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script th:src="@{/js/main.js}" defer></script>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🌍 Дневник путешествий</h1>
+    <nav>
+      <a href="/dashboard">Мои путешествия</a>
+      <a href="/explore">Обзор</a>
+    </nav>
+  </header>
+
+  <main class="form-container">
+    <h2 th:text="${isEdit} ? 'Редактировать путешествие' : 'Новое путешествие'">Новое путешествие</h2>
+
+    <form th:action="${isEdit} ? @{/travels/{id}/edit(id=${travel.id})} : @{/travels}"
+          method="post" class="travel-form">
+
+      <div class="form-section">
+        <h3>Основная информация</h3>
+
+        <div class="form-group">
+          <label for="title">Название путешествия *</label>
+          <input type="text" id="title" name="title"
+                 th:value="${travel.title}" required>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Описание</label>
+          <textarea id="description" name="description" rows="4"
+                    th:text="${travel.description}"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="startDate">Дата начала</label>
+            <input type="date" id="startDate" name="startDate"
+                   th:value="${travel.startDate} ? ${#temporals.format(travel.startDate, 'yyyy-MM-dd')} : ''">
+          </div>
+
+          <div class="form-group">
+            <label for="endDate">Дата окончания</label>
+            <input type="date" id="endDate" name="endDate"
+                   th:value="${travel.endDate} ? ${#temporals.format(travel.endDate, 'yyyy-MM-dd')} : ''">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>📍 Местоположение (с привязкой к геопозиции)</h3>
+
+        <div class="form-group">
+          <label for="location">Местоположение *</label>
+          <input type="text" id="location" name="location"
+                 th:value="${travel.location}" placeholder="Например: Россия, Москва" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="latitude">Широта</label>
+            <input type="number" id="latitude" name="latitude" step="0.000001"
+                   th:value="${travel.latitude}" placeholder="55.755826">
+          </div>
+
+          <div class="form-group">
+            <label for="longitude">Долгота</label>
+            <input type="number" id="longitude" name="longitude" step="0.000001"
+                   th:value="${travel.longitude}" placeholder="37.617300">
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary" onclick="getCurrentLocation()">
+          📍 Определить мое местоположение
+        </button>
+      </div>
+
+      <div class="form-section">
+        <h3>💰 Стоимость путешествия</h3>
+
+        <div class="form-group">
+          <label for="cost">Стоимость (руб.)</label>
+          <input type="number" id="cost" name="cost" step="0.01"
+                 th:value="${travel.cost}" placeholder="10000.00">
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>🏛️ Места культурного наследия</h3>
+
+        <div class="form-group">
+          <label for="culturalSites">Места культурного наследия (через запятую)</label>
+          <textarea id="culturalSites" name="culturalSites" rows="3"
+                    placeholder="Эрмитаж, Красная площадь, Большой театр"
+                    th:text="${travel.culturalHeritageSites != null} ? ${#strings.listJoin(travel.culturalHeritageSites, ', ')} : ''"></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>🎯 Места для посещения</h3>
+
+        <div class="form-group">
+          <label for="placesToVisitStr">Места для посещения (через запятую)</label>
+          <textarea id="placesToVisitStr" name="placesToVisitStr" rows="3"
+                    placeholder="Парк Горького, ВДНХ, Москва-Сити"
+                    th:text="${travel.placesToVisit != null} ? ${#strings.listJoin(travel.placesToVisit, ', ')} : ''"></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>⭐ Оценка путешествия</h3>
+
+        <div class="form-group">
+          <label for="rating">Общая оценка (от 1 до 5)</label>
+          <input type="number" id="rating" name="rating" min="1" max="5" step="0.1"
+                 th:value="${travel.rating}" placeholder="4.5">
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>🖼️ Изображение мест</h3>
+
+        <div class="form-group">
+          <label for="imageUrl">URL изображения</label>
+          <input type="url" id="imageUrl" name="imageUrl"
+                 th:value="${travel.imageUrl}" placeholder="https://example.com/image.jpg">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-large">
+          <span th:text="${isEdit} ? 'Сохранить изменения' : 'Создать путешествие'">Создать</span>
+        </button>
+        <a href="/dashboard" class="btn btn-secondary">Отмена</a>
+      </div>
+    </form>
+  </main>
+</div>
+</body>
+</html>

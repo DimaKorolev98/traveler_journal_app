@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${travel.title}">Путешествие</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🌍 Дневник путешествий</h1>
+    <nav>
+      <a href="/dashboard">Мои путешествия</a>
+      <a href="/explore">Обзор</a>
+      <form th:action="@{/logout}" method="post" style="display:inline;">
+        <button type="submit" class="btn-link">Выйти</button>
+      </form>
+    </nav>
+  </header>
+
+  <main class="travel-detail">
+    <div class="travel-header">
+      <h1 th:text="${travel.title}">Название путешествия</h1>
+      <p class="author">Автор: <span th:text="${travel.user.fullName} ?: ${travel.user.username}">Автор</span></p>
+    </div>
+
+    <div class="travel-image-large" th:if="${travel.imageUrl}">
+      <img th:src="${travel.imageUrl}" alt="Изображение путешествия">
+    </div>
+
+    <div class="travel-info-grid">
+      <div class="info-card">
+        <h3>📍 Местоположение</h3>
+        <p th:text="${travel.location}">Местоположение</p>
+        <div th:if="${travel.latitude != null && travel.longitude != null}">
+          <div id="map" style="height: 300px; margin-top: 10px;"></div>
+          <script th:inline="javascript">
+            /*<![CDATA[*/
+            var lat = /*[[${travel.latitude}]]*/ 55.755826;
+            var lon = /*[[${travel.longitude}]]*/ 37.617300;
+            var map = L.map('map').setView([lat, lon], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            L.marker([lat, lon]).addTo(map)
+                    .bindPopup(/*[[${travel.location}]]*/ 'Местоположение')
+                    .openPopup();
+            /*]]>*/
+          </script>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>📅 Даты</h3>
+        <p>Начало: <span th:text="${#temporals.format(travel.startDate, 'dd MMMM yyyy')}">01 января 2025</span></p>
+        <p>Окончание: <span th:text="${#temporals.format(travel.endDate, 'dd MMMM yyyy')}">10 января 2025</span></p>
+      </div>
+
+      <div class="info-card" th:if="${travel.cost != null}">
+        <h3>💰 Стоимость</h3>
+        <p class="cost-large" th:text="${travel.cost} + ' руб.'">0 руб.</p>
+      </div>
+
+      <div class="info-card" th:if="${travel.rating != null}">
+        <h3>⭐ Оценка</h3>
+        <p class="rating-large" th:text="${travel.rating} + ' / 5'">4.5 / 5</p>
+      </div>
+    </div>
+
+    <div class="travel-description" th:if="${travel.description}">
+      <h3>📝 Описание</h3>
+      <p th:text="${travel.description}">Описание путешествия</p>
+    </div>
+
+    <div class="travel-lists">
+      <div class="info-card" th:if="${travel.culturalHeritageSites != null && !travel.culturalHeritageSites.isEmpty()}">
+        <h3>🏛️ Места культурного наследия</h3>
+        <ul>
+          <li th:each="site : ${travel.culturalHeritageSites}" th:text="${site}">Место</li>
+        </ul>
+      </div>
+
+      <div class="info-card" th:if="${travel.placesToVisit != null && !travel.placesToVisit.isEmpty()}">
+        <h3>🎯 Места для посещения</h3>
+        <ul>
+          <li th:each="place : ${travel.placesToVisit}" th:text="${place}">Место</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="detail-actions" th:if="${currentUser == travel.user.username}">
+      <a th:href="@{/travels/{id}/edit(id=${travel.id})}" class="btn btn-primary">Редактировать</a>
+      <form th:action="@{/travels/{id}/delete(id=${travel.id})}" method="post" style="display:inline;">
+        <button type="submit" class="btn btn-danger"
+                onclick="return confirm('Удалить это путешествие?')">Удалить</button>
+      </form>
+    </div>
+
+    <a href="/dashboard" class="btn btn-secondary">← Назад к списку</a>
+  </main>
+</div>
+</body>
+</html>

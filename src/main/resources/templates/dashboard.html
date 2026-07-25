@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои путешествия - Дневник путешествий</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🌍 Дневник путешествий</h1>
+    <nav>
+      <a href="/dashboard" class="active">Мои путешествия</a>
+      <a href="/explore">Обзор</a>
+      <a href="/travels/new">Новое путешествие</a>
+      <form th:action="@{/logout}" method="post" style="display:inline;">
+        <button type="submit" class="btn-link">Выйти</button>
+      </form>
+    </nav>
+  </header>
+
+  <main>
+    <div class="dashboard-header">
+      <h2>Привет, <span th:text="${username}">Пользователь</span>!</h2>
+      <a href="/travels/new" class="btn btn-primary">➕ Добавить путешествие</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div th:if="${#lists.isEmpty(travels)}" class="empty-state">
+      <p>У вас пока нет записей о путешествиях</p>
+      <a href="/travels/new" class="btn btn-primary">Создать первую запись</a>
+    </div>
+
+    <div class="travel-grid">
+      <div class="travel-card" th:each="travel : ${travels}">
+        <div class="travel-card-image">
+          <img th:src="${travel.imageUrl} ?: '/images/default-travel.jpg'"
+               alt="Изображение путешествия">
+        </div>
+        <div class="travel-card-content">
+          <h3 th:text="${travel.title}">Название путешествия</h3>
+          <p class="location">📍 <span th:text="${travel.location}">Местоположение</span></p>
+          <p class="dates">📅 <span th:text="${#temporals.format(travel.startDate, 'dd.MM.yyyy')}">01.01.2025</span> -
+            <span th:text="${#temporals.format(travel.endDate, 'dd.MM.yyyy')}">10.01.2025</span></p>
+          <p class="cost" th:if="${travel.cost != null}">💰 <span th:text="${travel.cost}">0</span> руб.</p>
+          <div class="rating" th:if="${travel.rating != null}">
+            ⭐ <span th:text="${travel.rating}">4.5</span>
+          </div>
+          <div class="card-actions">
+            <a th:href="@{/travels/{id}(id=${travel.id})}" class="btn btn-small">Просмотр</a>
+            <a th:href="@{/travels/{id}/edit(id=${travel.id})}" class="btn btn-small btn-edit">Изменить</a>
+            <form th:action="@{/travels/{id}/delete(id=${travel.id})}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-small btn-danger"
+                      onclick="return confirm('Удалить это путешествие?')">Удалить</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
